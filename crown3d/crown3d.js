@@ -65,6 +65,7 @@ function start() {
   const section = document.querySelector(CFG.section);
   if (!section) return;
   let alive = true; const offs = [];
+  let api = null, raf = 0;   // déclarés tout en haut : le ScrollTrigger peut appeler wake() dès sa création (arrivée directe sur #works)
   if (!window.gsap || !window.ScrollTrigger) { console.warn('[crown3d] GSAP ou ScrollTrigger introuvable'); return; }
   gsap.registerPlugin(ScrollTrigger);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -272,7 +273,6 @@ function start() {
   if (!reduce && fine) addEventListener('mousemove', onMove, { passive: true });
 
   // ── chargement de Three.js + du modèle quand la section approche ──
-  let api = null, raf = 0;
   function wake() { if (api && !raf) raf = requestAnimationFrame(api.tick); }
   // préchargé en arrière-plan dès que la page a fini de charger (le hero passe en premier), ou tout de suite
   // si on arrive près de la section avant : la couronne est prête quand on y arrive, même en scrollant vite
