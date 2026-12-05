@@ -283,8 +283,14 @@ function start() {
   };
   const io = new IntersectionObserver(e => { if (e[0].isIntersecting) start(); }, { rootMargin: '250% 0px' });
   io.observe(section);
-  const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(start, { timeout: 1500 });
-  if (document.readyState === 'complete') setTimeout(idle, 300); else addEventListener('load', () => setTimeout(idle, 300), { once: true });
+  // préchargement en arrière-plan : après le loader et le chargement de la page, quand le navigateur est libre.
+  // Sur téléphone, pas de préchargement : la couronne se prépare seulement quand on approche de la section (io ci-dessus).
+  const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(start, { timeout: 3000 });
+  const later = () => setTimeout(idle, 1500);
+  const afterLoad = () => { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); };
+  if (!matchMedia('(max-width: 767px)').matches) {
+    if (window.Loader && !window.Loader.done) document.addEventListener('loader:done', afterLoad, { once: true }); else afterLoad();
+  }
 
   async function init() {
     // tout en parallèle (modèle compris) au lieu de l'un après l'autre
